@@ -171,6 +171,19 @@ export default function TVShowDetails() {
     }
   }, []);
 
+  // Shows passed in from list pages have no season data, so load the full details
+  const fetchFullShow = useCallback(async (showId: number) => {
+    try {
+      const apiKey = import.meta.env.VITE_TMDB_API_KEY;
+      const res = await fetch(`https://api.themoviedb.org/3/tv/${showId}?api_key=${apiKey}`);
+      if (!res.ok) throw new Error("Failed to fetch TV Show Details");
+      const fullShow: MediaItem = await res.json();
+      setShow((current) => (current?.id === fullShow.id ? fullShow : current));
+    } catch (err) {
+      console.error("Error fetching full show details:", err);
+    }
+  }, []);
+
   // Define handleClick
   const handleClick = useCallback((show: MediaItem) => {
     navigate(`/tv/${show.id}/season/1/episode/1`, { state: { show } });
@@ -180,6 +193,9 @@ export default function TVShowDetails() {
   const initialRenderRef = useRef(true);
 
   useEffect(() => {
+    // Keep the season in step with the URL, e.g. when opening a similar show
+    setSeason(urlSeason ? parseInt(urlSeason, 10) : 1);
+
     // If we have URL params but no location state (direct URL access)
     if (id && !location.state?.show) {
       fetchShowDetails(id);
@@ -189,6 +205,9 @@ export default function TVShowDetails() {
       const currentShow = (location.state as LocationState).show;
       setShow(currentShow);
       fetchSimilarShows(currentShow.id.toString());
+      if (!currentShow.seasons) {
+        fetchFullShow(currentShow.id);
+      }
       
       // Use URL params if available, otherwise fetch season 1
       const initialSeason = urlSeason ? parseInt(urlSeason, 10) : 1;
@@ -205,7 +224,7 @@ export default function TVShowDetails() {
     }
     
     initialRenderRef.current = false;
-  }, [location.state, id, urlSeason, urlEpisode, fetchShowDetails, fetchSimilarShows]);
+  }, [location.state, id, urlSeason, urlEpisode, fetchShowDetails, fetchSimilarShows, fetchFullShow]);
 
   // Helper functions (these are not hooks, so they can stay here)
   const goToNextEpisode = () => {

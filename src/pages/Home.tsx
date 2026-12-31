@@ -10,35 +10,35 @@ import { getAiringToday } from "../api/tvshow.api";
 
 export default function Home() {
   const [query, setQuery] = useState<string>("");
-  // const [nowPlaying, setNowPlaying] = useState<MediaItem[]>([]);
-  // const [airingToday, setAiringToday] = useState<MediaItem[]>([]);
-  // const [moviesLoading, setMoviesLoading] = useState<boolean>(true);
-  // const [showsLoading, setShowsLoading] = useState<boolean>(true);
+  const [nowPlaying, setNowPlaying] = useState<MediaItem[]>([]);
+  const [airingToday, setAiringToday] = useState<MediaItem[]>([]);
+  const [moviesLoading, setMoviesLoading] = useState<boolean>(true);
+  const [showsLoading, setShowsLoading] = useState<boolean>(true);
   const navigate = useNavigate();
   
   
 
-  // useEffect(() => {
-  //   async function fetchRecommendations() {
-  //     try {
-  //       const movies = await getNowPlaying();
-  //       setNowPlaying(movies);
-  //     } catch (err) {
-  //       console.error('Fetch error for movies:', err);
-  //     } finally {
-  //       setMoviesLoading(false);
-  //     }
-  //     try {
-  //       const shows = await getAiringToday();
-  //       setAiringToday(shows);
-  //     } catch (err) {
-  //       console.error('Fetch Error for TV Shows:', err);
-  //     } finally {
-  //       setShowsLoading(false);
-  //     }
-  //   }
-  //   fetchRecommendations();
-  // }, []);
+  useEffect(() => {
+    async function fetchRecommendations() {
+      try {
+        const movies = await getNowPlaying();
+        setNowPlaying(movies);
+      } catch (err) {
+        console.error('Fetch error for movies:', err);
+      } finally {
+        setMoviesLoading(false);
+      }
+      try {
+        const shows = await getAiringToday();
+        setAiringToday(shows);
+      } catch (err) {
+        console.error('Fetch Error for TV Shows:', err);
+      } finally {
+        setShowsLoading(false);
+      }
+    }
+    fetchRecommendations();
+  }, []);
 
     
   const handleMovieClick = (movie: MediaItem) => {
@@ -146,8 +146,4 @@ export default function Home() {
       </main>
     </>
   );
-}
-
-function useMediaRecommendations(): { movies: any; shows: any; moviesLoading: any; showsLoading: any; error: any; allLoading: any; } {
-  throw new Error("Function not implemented.");
 }

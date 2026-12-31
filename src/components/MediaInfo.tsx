@@ -1,65 +1,48 @@
+import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
+import { mediaScore, mediaTitle } from '../lib/media';
 import type { MediaItem } from '../types/movies';
-
-const NO_POSTER = 'https://moviereelist.com/wp-content/uploads/2019/08/cinema-bg-01.jpg';
+import Poster from './Poster';
 
 interface MediaInfoProps {
   media: MediaItem;
-  facts: ReactNode; // short items shown next to the rating
-  children?: ReactNode; // extra panels below the overview
+  summary: (string | false | null | undefined)[]; // year, length and so on
+  children?: ReactNode;
 }
 
-// Poster, title, rating, genres and overview, shared by both details pages
-export default function MediaInfo({ media, facts, children }: MediaInfoProps) {
-  const title = media.title || media.name;
-  const rating = media.vote_average ?? 0;
+// The light "about this title" section, shared by both details pages
+export default function MediaInfo({ media, summary, children }: MediaInfoProps) {
+  const section = useRef<HTMLElement>(null);
+  const { hash } = useLocation();
+  const score = mediaScore(media);
+  const genres = media.genres?.slice(0, 4).map((genre) => genre.name).join(', ');
+
+  // The banner's Details button links here
+  useEffect(() => {
+    if (hash === '#details') section.current?.scrollIntoView();
+  }, [hash]);
 
   return (
-    <div className="flex flex-col lg:flex-row gap-6 md:gap-8 mb-10 md:mb-12">
-      <div className="lg:w-1/4">
-        <img
-          className="rounded-xl shadow-lg w-full h-auto max-w-sm mx-auto lg:max-w-none"
-          src={media.poster_path ? `https://image.tmdb.org/t/p/w500${media.poster_path}` : NO_POSTER}
-          alt={title}
-        />
-      </div>
-
-      <div className="lg:w-3/4 text-left mt-4 lg:mt-0">
-        <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-2">{title}</h1>
-        {media.tagline && (
-          <p className="text-gray-300 italic text-lg md:text-xl mb-4">"{media.tagline}"</p>
-        )}
-
-        <div className="flex flex-wrap items-center gap-3 mb-6 text-gray-300">
-          {rating > 0 && (
-            <div className="flex items-center gap-2 bg-gray-800 px-3 py-1 md:px-4 md:py-2 rounded-full">
-              <span>⭐</span>
-              <span className="text-white font-bold">{rating.toFixed(1)}/10</span>
-              {media.vote_count !== undefined && (
-                <span className="text-sm">({media.vote_count.toLocaleString()} votes)</span>
-              )}
-            </div>
-          )}
-          {facts}
-          {media.genres?.slice(0, 4).map((genre) => (
-            <span
-              key={genre.id}
-              className="px-2 py-1 bg-purple-900 text-purple-200 rounded-full text-xs md:text-sm"
-            >
-              {genre.name}
-            </span>
-          ))}
+    <section ref={section} id="details" className="gutter scroll-mt-20 bg-bone py-12 text-ink md:py-16">
+      <div className="flex flex-col gap-8 md:flex-row md:gap-14">
+        <div className="w-44 flex-none md:w-60">
+          <Poster item={media} size="w500" />
         </div>
-
-        {media.overview && (
-          <div className="mb-6 md:mb-8">
-            <h3 className="text-xl md:text-2xl font-semibold mb-3">Overview</h3>
-            <p className="text-gray-300 md:text-lg leading-relaxed">{media.overview}</p>
+        <div className="min-w-0 flex-1">
+          <h1 className="text-[clamp(36px,5.6vw,80px)] leading-none wrap-break-word">{mediaTitle(media)}</h1>
+          {media.tagline && <p className="mt-4 text-xl font-medium">{media.tagline}</p>}
+          <p className="mt-4 text-lg font-bold">{[...summary, genres].filter(Boolean).join(' · ')}</p>
+          {media.overview && <p className="mt-4 max-w-[62ch] text-lg leading-relaxed">{media.overview}</p>}
+          {children}
+        </div>
+        {score && (
+          <div className="flex-none self-start rounded-md bg-stamp px-6 py-5">
+            <p className="font-display text-6xl leading-none">{score}</p>
+            <p className="mt-1 font-bold">out of 10 on TMDB</p>
           </div>
         )}
-
-        {children}
       </div>
-    </div>
+    </section>
   );
 }

@@ -1,15 +1,16 @@
-import NavBar from '../Layout/Navbar';
-import MediaSection from '../components/MediaSection';
+import PageLayout from '../Layout/PageLayout';
+import Hero from '../components/Hero';
+import MediaRow from '../components/MediaRow';
 import { getNowPlaying, getPopularMovies, getTopRatedMovies, getUpcomingMovies } from '../api/movie.api';
 
 export default function MoviePage() {
   return (
-    <>
-      <NavBar />
-      <MediaSection title="Movies Now Playing" type="movie" fetchItems={getNowPlaying} />
-      <MediaSection title="Top Rated Movies" type="movie" fetchItems={getTopRatedMovies} />
-      <MediaSection title="Popular Movies" type="movie" fetchItems={getPopularMovies} />
-      <MediaSection title="Upcoming Movies" type="movie" fetchItems={getUpcomingMovies} />
-    </>
+    <PageLayout title="Movies" overlayHeader>
+      <Hero type="movie" label="Popular movie" fetchItems={getPopularMovies} />
+      <MediaRow title="Popular" type="movie" fetchItems={getPopularMovies} />
+      <MediaRow title="In cinemas now" type="movie" fetchItems={getNowPlaying} />
+      <MediaRow title="Top rated" type="movie" fetchItems={getTopRatedMovies} />
+      <MediaRow title="Coming soon" type="movie" fetchItems={getUpcomingMovies} />
+    </PageLayout>
   );
 }

@@ -1,21 +1,18 @@
-import { Link } from 'react-router-dom';
-import NavBar from '../Layout/Navbar';
+import PageLayout from '../Layout/PageLayout';
+import Message from './Message';
 
 // Shown by the details pages until there is something to display
 export default function DetailsStatus({ error }: { error: string | null }) {
   return (
-    <>
-      <NavBar />
+    <PageLayout>
       {error ? (
-        <div className="p-8">
-          <h2 className="text-2xl font-bold text-red-600 mb-6">{error}</h2>
-          <Link to="/" className="px-6 py-2 bg-blue-600 rounded hover:bg-blue-700">
-            Return to Home
-          </Link>
-        </div>
+        <Message title="That didn't load" text={error} />
       ) : (
-        <p className="text-xl p-8">Loading...</p>
+        <div role="status" className="gutter min-h-[80svh] py-2">
+          <div className="aspect-video max-h-[70svh] w-full rounded-md bg-coal motion-safe:animate-pulse" />
+          <span className="sr-only">Loading</span>
+        </div>
       )}
-    </>
+    </PageLayout>
   );
 }

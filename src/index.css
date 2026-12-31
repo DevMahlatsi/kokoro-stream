@@ -1,17 +1,47 @@
 @import "tailwindcss";
 
-:root {
-  font-family: Verdana, Geneva, Tahoma, sans-serif;
+@theme {
+  --color-ink: #0f0d0c;
+  --color-coal: #1b1816;
+  --color-smoke: #2a2522;
+  --color-bone: #f5efe6;
+  --color-ash: #b5aca0;
+  --color-stamp: #ff4a2b;
+
+  --font-sans: "Zen Kaku Gothic New", system-ui, sans-serif;
+  --font-display: "Dela Gothic One", "Arial Black", sans-serif;
 }
 
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-  padding: 20px;
-  display: flex;
-  justify-content: center;
-  text-align: center;
-  color: rgb(255, 255, 255);
-  background-color: rgb(24, 24, 27);
+/* Side padding shared by every full-width section */
+@utility gutter {
+  padding-inline: max(20px, 4vw);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+}
+
+@layer base {
+  body {
+    min-width: 320px;
+    background: var(--color-ink);
+    color: var(--color-bone);
+    font-size: 17px;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    line-height: 1.1;
+  }
+
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-stamp);
+    outline-offset: 3px;
+  }
 }

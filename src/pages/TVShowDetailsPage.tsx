@@ -8,6 +8,7 @@ import Player from '../components/Player';
 import SimilarMedia from '../components/SimilarMedia';
 import { getSeason, getShow, getSimilarShows } from '../api/tvshow.api';
 import { mediaTitle, mediaYear } from '../lib/media';
+import { episodePlayerUrl } from '../lib/player';
 import { button } from '../lib/styles';
 import type { Episode, MediaItem, SeasonDetails } from '../types/movies';
 
@@ -80,7 +81,7 @@ function ShowDetails({ id, season, episode }: ShowDetailsProps) {
       <div className={theater ? '' : 'gutter grid gap-x-7 gap-y-4 pt-2 pb-8 lg:grid-cols-[minmax(0,1fr)_360px]'}>
         <div className="min-w-0">
           <Player
-            src={`https://player.videasy.net/tv/${id}/${season}/${episode}`}
+            src={episodePlayerUrl(id, season, episode)}
             title={currentEpisode?.name ?? title}
             subtitle={`${season === 0 ? 'Specials' : `Season ${season}`}, episode ${episode}`}
             theater={theater}

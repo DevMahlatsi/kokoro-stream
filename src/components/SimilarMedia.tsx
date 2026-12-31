@@ -1,24 +1,14 @@
 import type { MediaItem, MediaType } from '../types/movies';
-import MediaCard from './MediaCard';
 import MediaGrid from './MediaGrid';
 
-interface SimilarMediaProps {
-  title: string;
-  type: MediaType;
-  items: MediaItem[];
-}
-
-export default function SimilarMedia({ title, type, items }: SimilarMediaProps) {
-  if (items.length === 0) return null;
+export default function SimilarMedia({ type, items }: { type: MediaType; items: MediaItem[] | null }) {
+  if (items?.length === 0) return null;
 
   return (
-    <section className="mb-10 md:mb-16">
-      <h2 className="text-2xl md:text-3xl font-bold mb-6 md:mb-8">{title}</h2>
-      <MediaGrid>
-        {items.map((item) => (
-          <MediaCard key={item.id} item={item} type={type} />
-        ))}
-      </MediaGrid>
+    // Holds its space while loading, so jumping to the details section lands correctly
+    <section className="gutter min-h-[60svh] py-14 md:py-16">
+      <h2 className="mb-6 text-2xl md:text-[32px]">Watch next</h2>
+      {items && <MediaGrid type={type} items={items.slice(0, 12)} />}
     </section>
   );
 }

@@ -24,9 +24,20 @@ export async function tmdbList(path: string, params: Record<string, string> = {}
   }
 }
 
-// TMDB returns 20 items per page, so fetch two pages for 40
-export async function tmdbCategory(path: string): Promise<MediaItem[]> {
-  const pages = await Promise.all([tmdbList(path, { page: '1' }), tmdbList(path, { page: '2' })]);
-  // The same title can appear on both pages, so keep one of each
-  return [...new Map(pages.flat().map((item) => [item.id, item])).values()];
+const categoryCache = new Map<string, Promise<MediaItem[]>>();
+
+// TMDB returns 20 items per page, so fetch two pages for 40.
+// Cached until reload, as the banner and the rows often share a list.
+export function tmdbCategory(path: string): Promise<MediaItem[]> {
+  const cached = categoryCache.get(path);
+  if (cached) return cached;
+
+  const request = Promise.all([tmdbList(path, { page: '1' }), tmdbList(path, { page: '2' })]).then((pages) => {
+    // The same title can appear on both pages, so keep one of each
+    const items = [...new Map(pages.flat().map((item) => [item.id, item])).values()];
+    if (items.length === 0) categoryCache.delete(path); // try again next time
+    return items;
+  });
+  categoryCache.set(path, request);
+  return request;
 }

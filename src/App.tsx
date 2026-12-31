@@ -1,5 +1,8 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 
+import PageLayout from './Layout/PageLayout';
+import Message from './components/Message';
+import ScrollToTop from './components/ScrollToTop';
 import Home from './pages/Home';
 import MovieDetailsPage from './pages/MovieDetailsPage';
 import MoviePage from './pages/MoviePage';
@@ -17,6 +20,7 @@ function FirstEpisodeRedirect() {
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/movies" element={<MoviePage />} />
@@ -25,7 +29,14 @@ export default function App() {
         <Route path="/tv/:id" element={<FirstEpisodeRedirect />} />
         <Route path="/tv/:id/season/:season/episode/:episode" element={<TVShowDetailsPage />} />
         <Route path="/search" element={<Search />} />
-        <Route path="*" element={<div>404 - Chief the page was not found.</div>} />
+        <Route
+          path="*"
+          element={
+            <PageLayout title="Page not found">
+              <Message title="404, chief" text="The page was not found." />
+            </PageLayout>
+          }
+        />
       </Routes>
     </BrowserRouter>
   );

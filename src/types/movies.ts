@@ -8,6 +8,7 @@ export interface MediaItem {
   title?: string;
   name?: string;
   poster_path: string | null;
+  backdrop_path?: string | null;
   overview?: string;
   release_date?: string;
   first_air_date?: string;
@@ -36,6 +37,8 @@ export interface Episode {
   episode_number: number;
   name: string;
   overview: string;
+  runtime?: number | null;
+  still_path?: string | null;
 }
 
 export interface SeasonDetails {

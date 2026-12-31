@@ -7,6 +7,7 @@ import Player from '../components/Player';
 import SimilarMedia from '../components/SimilarMedia';
 import { getMovie, getSimilarMovies } from '../api/movie.api';
 import { mediaTitle, mediaYear } from '../lib/media';
+import { moviePlayerUrl } from '../lib/player';
 import type { MediaItem } from '../types/movies';
 
 const list = (items: string[] | undefined) => items?.slice(0, 3).join(', ');
@@ -45,7 +46,7 @@ function MovieDetails({ id }: { id: string }) {
     <PageLayout title={title} theater={theater}>
       <div className={theater ? '' : 'gutter pt-2 pb-8'}>
         <Player
-          src={`https://player.videasy.net/movie/${id}`}
+          src={moviePlayerUrl(id)}
           title={title}
           subtitle={[mediaYear(movie), length].filter(Boolean).join(' · ')}
           theater={theater}

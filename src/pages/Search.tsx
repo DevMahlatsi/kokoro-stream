@@ -1,85 +1,38 @@
-import { useLocation, useNavigate } from "react-router-dom";
-import Menu from "../components/Menu";
-import { useEffect, useState } from "react";
-import type { MediaItem } from "../types/movies";
-import { MovieCard } from "../components/MovieCard";
-import MovieLayout from "../Layout/MovieLayout";
-import Logo from "../components/Logo";
-import { fetchSearchResults } from "../api/search.api";
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import NavBar from '../Layout/Navbar';
+import MediaCard from '../components/MediaCard';
+import MediaGrid from '../components/MediaGrid';
+import { fetchSearchResults } from '../api/search.api';
+import type { MediaItem } from '../types/movies';
 
 export default function Search() {
-  const [searchResults, setSearchResults] = useState<MediaItem[]>([]);
-  const location = useLocation();
-  const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
+  const query: string = useLocation().state?.query ?? '';
+  const [results, setResults] = useState<MediaItem[] | null>(null);
 
   useEffect(() => {
-    const fetchSearchResultsWrapper = async () => {
-      try {
-        setLoading(true);
-        const query = location.state?.query || '';
-        
-        const results = await fetchSearchResults(query);
-        
-        setSearchResults(results);
-      } catch (err) {
-        console.error('Fetch error:', err);
-        setSearchResults([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchSearchResultsWrapper();
-  }, [location.state]);
-
-
-  const handleClick = (item: MediaItem) => {
-    
-    if (item.media_type === 'movie') {
-      navigate(`/movie/${item.id}`, {
-        state: { movie: item }
-      });
-    } else if (item.media_type === 'tv') {
-      navigate(`/tv/${item.id}`, {
-        state: { show: item }
-      });
-    }
-    
-  };
-
-  if (loading) {
-    return (
-      <>
-        <Menu />
-        <div className="flex justify-center items-center h-64">
-          <p>Loading search results...</p>
-        </div>
-      </>
-    );
-  }
+    setResults(null);
+    fetchSearchResults(query).then(setResults);
+  }, [query]);
 
   return (
     <>
-      <Logo/>
-      <Menu />
-      <div>
-        {searchResults.length === 0 ? (
-          <div className="text-center py-10">
-            <p>No results found for "{location.state?.query}"</p>
-          </div>
-        ) : (
-          <MovieLayout>
-            {searchResults.map((item) => (
-              <MovieCard
-                key={`${item.media_type}-${item.id}`}
-                movie={item}
-                onClick={() => handleClick(item)}
-              />
-            ))}
-          </MovieLayout>
-        )}
-      </div>
+      <NavBar />
+      {results === null ? (
+        <p>Loading search results...</p>
+      ) : results.length === 0 ? (
+        <p className="py-10">No results found for "{query}"</p>
+      ) : (
+        <MediaGrid>
+          {results.map((item) => (
+            <MediaCard
+              key={`${item.media_type}-${item.id}`}
+              item={item}
+              type={item.media_type === 'movie' ? 'movie' : 'tv'}
+            />
+          ))}
+        </MediaGrid>
+      )}
     </>
   );
 }
